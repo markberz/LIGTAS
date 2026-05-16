@@ -1,0 +1,14 @@
+{
+  "name": "LIGTAS – Emergency Alert System",
+  "short_name": "LIGTAS",
+  "description": "Local Integrated Geo-Tracking Alert System for Catbalogan City",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a1a2e",
+  "theme_color": "#c0392b",
+  "icons": [
+    { "src": "assets/logo.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/logo.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

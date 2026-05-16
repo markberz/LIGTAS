@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#c0392b">
+<meta name="description" content="LIGTAS – Local Integrated Geo-Tracking Alert System for Catbalogan City">
+<title>LIGTAS</title>
+<link rel="manifest" href="manifest.json">
+ <link rel="icon" type="image/svg+xml" href="logo/darkmode.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/home/berio/Desktop/LIGTAS/style.css">
+<!-- Tabler Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+</head>
+<body>
+
+<!-- ==================== LANDING PAGE ==================== -->
+<div class="landing-page" id="landingPage">
+  <div class="landing-container">
+    <div class="landing-header">
+      <div class="landing-logo">
+        <img src="logo/logo1.png" alt="LIGTAS Logo" class="landing-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+        <span style="display:none; font-size: 64px;">🛡️</span>
+      </div>
+      <h1 class="landing-title">LIGTAS</h1>
+      <p class="landing-subtitle">Local Integrated Geo-Tracking Alert System</p>
+      <p class="landing-city">Catbalogan City Emergency Platform</p>
+    </div>
+
+    <div class="landing-roles">
+      <button class="role-circle citizen" onclick="goToCitizen()">
+        <div class="role-icon">👥</div>
+        <div class="role-text">CITIZEN</div>
+      </button>
+
+      <button class="role-circle admin" onclick="goToAdmin()">
+        <div class="role-icon">👤</div>
+        <div class="role-text">ADMIN</div>
+      </button>
+    </div>
+
+    <div class="landing-footer">
+      <p>Choose your role to continue</p>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== AUTH SCREENS ==================== -->
+<div class="auth-overlay" id="authOverlay" style="display:none">
+  <!-- LOGIN SCREEN -->
+  <div class="auth-screen" id="loginScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-fallback">
+         
+        </div>
+        <!-- Keeping only the main brand name for a cleaner look -->
+      </div>
+      <h2 class="auth-title">Sign In</h2>
+      <div class="form-group">
+        <label>Email or Username</label>
+        <input type="text" id="loginEmail" placeholder="Email or Username" autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-pw">
+          <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password">
+          <button class="pw-toggle" onclick="togglePw('loginPassword',this)">👁</button>
+        </div>
+      </div>
+      <div class="auth-forgot">
+        <a href="#" onclick="handleForgotPassword()">Forgot Password?</a>
+      </div>
+      <div id="loginError" class="form-error"></div>
+      <button class="btn-primary" onclick="handleAdminLogin()">Login</button>
+      <p class="auth-switch" style="margin-top:10px;"><a href="#" onclick="showScreen('adminRegisterScreen')">Create Account</a></p>
+    </div>
+  </div>
+
+  <!-- ADMIN REGISTER SCREEN -->
+  <div class="auth-screen" id="adminRegisterScreen">
+    <div class="auth-card">
+      
+      <h2 class="auth-title">Create Account</h2>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" id="regName" placeholder="Official Name">
+      </div>
+      <div class="form-group">
+        <label>Username</label>
+        <input type="text" id="regUsername" placeholder="admin_user">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="regEmail" placeholder="you@example.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <div class="input-pw">
+          <input type="password" id="regPassword" placeholder="Min. 8 characters" autocomplete="new-password" oninput="checkPasswordStrength(this.value)">
+          <button class="pw-toggle" onclick="togglePw('regPassword',this)">👁</button>
+        </div>
+        <div class="strength-meter">
+          <div class="strength-bar" id="strengthBar"></div>
+          <span class="strength-text" id="strengthText"></span>
+        </div>
+      </div>
+      <div id="regError" class="form-error"></div>
+      <button class="btn-primary" onclick="handleAdminRegister()">Create Account</button>
+      <p class="auth-switch">Already have admin account? <a href="#" onclick="showScreen('loginScreen')">Login</a></p>
+    </div>
+  </div>
+
+  <!-- FORGOT PASSWORD SCREEN -->
+  <div class="auth-screen" id="forgotPwScreen">
+    <div class="auth-card">
+      <h2 class="auth-title">Reset Password</h2>
+      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 20px;">
+        Enter your details to verify your account and set a new password.
+      </p>
+      <div class="form-group">
+        <label>Registered Email</label>
+        <input type="email" id="forgotEmail" placeholder="you@example.com">
+      </div>
+
+      <!-- Stage 1: Verification Code -->
+      <div id="forgotPwStage1">
+        <div class="form-group" id="forgotCodeGroup" style="display: none;">
+          <label>Verification Code: <span id="resetCodeDisplay" style="color: var(--color-primary); font-family: var(--font-mono); font-weight: bold; margin-left: 10px; border: 1px dashed; padding: 2px 6px; border-radius: 4px;"></span></label>
+          <input type="text" id="forgotCode" placeholder="Type the code shown above">
+        </div>
+        <div id="forgotError" class="form-error"></div>
+        <button class="btn-primary" id="generateCodeBtn" onclick="generateAndDisplayCode()">Generate Code</button>
+        <button class="btn-primary" id="verifyCodeBtn" style="display: none;" onclick="verifyCode()">Verify Code</button>
+      </div>
+
+      <!-- Stage 2: New Password and Confirm Password -->
+      <div id="forgotPwStage2" style="display: none;">
+        <div class="form-group">
+          <label>New Password</label>
+          <input type="password" id="forgotNewPw" placeholder="Min. 8 characters">
+        </div>
+        <div class="form-group">
+          <label>Confirm Password</label>
+          <input type="password" id="forgotConfirmPw" placeholder="Confirm new password">
+        </div>
+        <div id="forgotPwStage2Error" class="form-error"></div>
+        <button class="btn-primary" onclick="submitPasswordReset()">Reset Password</button>
+      </div>
+      <p class="auth-switch" style="margin-top:10px;"><a href="#" onclick="showScreen('loginScreen')">Back to Login</a></p>
+    </div>
+  </div>
+
+  <!-- Unified Back Button -->
+  <button id="unifiedBackBtn" class="btn-auth-back" onclick="showLandingPage(); document.getElementById('authOverlay').style.display='none'" title="Back to Role Selection">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="10"></circle>
+      <polyline points="12 8 8 12 12 16"></polyline>
+      <line x1="16" y1="12" x2="8" y2="12"></line>
+    </svg>
+  </button>
+
+</div>
+
+<!-- ==================== MAIN APP ==================== -->
+<div class="app-container app" id="mainApp" style="display:none">
+
+  <!-- TOP NAV -->
+  <nav class="topnav">
+    <div class="nav-logo">
+      <img src="logo/lightmode.png" alt="LIGTAS" class="nav-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+      <span class="nav-logo-fallback" style="display:none">🛡️</span>
+    </div>  
+    <div class="nav-actions">
+      <div class="nav-weather" id="navWeather" style="display:none">
+        <span id="navWeatherIcon"></span>
+        <span id="navWeatherTemp"></span>
+      </div>
+      <div class="location-pill" id="locationPill">📍 Checking...</div>
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()" aria-label="Toggle dark mode">🌙</button>
+      <button class="nav-exit-btn" onclick="handleLogout()" aria-label="Exit to Selection" title="Exit to Selection">❌</button>
+      <button class="nav-menu-btn" onclick="toggleSidebar()" aria-label="Menu"><i class="ti ti-menu-2"></i></button>
+    </div>
+  </nav>
+
+  <!-- Main content area (sidebar + actual pages) -->
+  <div class="app-main-content">
+
+    <!-- SIDEBAR -->
+  <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+  <aside class="sidebar" id="sidebar">
+   
+    <nav class="sidebar-nav">
+      <a href="#" class="sidebar-link active admin-only" data-page="admin" onclick="navTo('admin')"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+      <a href="#" class="sidebar-link admin-only" data-page="admin-reports" onclick="navTo('admin-reports')"><i class="ti ti-report-medical"></i> Incident Reports</a>
+      <a href="#" class="sidebar-link admin-only" data-page="admin-history" onclick="navTo('admin-history')"><i class="ti ti-archive"></i> Resolved</a>
+      <a href="#" class="sidebar-link" data-page="profile" onclick="navTo('profile')"><i class="ti ti-user-circle"></i> My Profile</a>
+      <a href="#" class="sidebar-link" data-page="about" onclick="navTo('about')"><i class="ti ti-info-circle"></i> About LIGTAS</a>
+      <a href="#" class="sidebar-link" data-page="faq" onclick="navTo('faq')"><i class="ti ti-help-circle"></i> FAQ</a>
+    </nav>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="handleLogout()"><i class="ti ti-logout"></i> Logout</button>
+    </div>
+  </aside>
+
+  <!-- PAGE: ADMIN DASHBOARD -->
+  <main class="page" id="page-admin" style="display:none; background: var(--bg);">
+    <div class="admin-top-bar">
+      <div class="title-group">
+        <h2>DASHBOARD </h2>
+      </div>
+      
+    </div>
+
+   
+
+    <div class="stats-row">
+      <div class="summary-card total"><div class="label">Total Reports</div><div class="value" id="stat-total">0</div></div>
+      <div class="summary-card pending"><div class="label">Pending Action</div><div class="value" id="stat-pending">0</div></div>
+      <div class="summary-card resolved"><div class="label">Resolved Cases</div><div class="value" id="stat-resolved">0</div></div>
+    </div>
+
+    <div class="incident-matrix">
+      <div class="matrix-card fire">
+        <div class="matrix-icon"><i class="ti ti-flame"></i></div>
+        <div class="matrix-info"><div class="count" id="stat-fire">0</div><div class="type">Fire</div></div>
+        
+      </div>
+      <div class="matrix-card accident">
+        <div class="matrix-icon"><i class="ti ti-alert-triangle"></i></div>
+        <div class="matrix-info"><div class="count" id="stat-accident">0</div><div class="type">Accident</div></div>
+       
+      </div>
+      <div class="matrix-card typhoon">
+        <div class="matrix-icon"><i class="ti ti-wind"></i></div>
+        <div class="matrix-info"><div class="count" id="stat-typhoon">0</div><div class="type">Typhoon</div></div>
+        
+      </div>
+      <div class="matrix-card medical">
+        <div class="matrix-icon"><i class="ti ti-first-aid-kit"></i></div>
+        <div class="matrix-info"><div class="count" id="stat-medical">0</div><div class="type">Medical</div></div>
+        
+      </div>
+      <div class="matrix-card earthquake">
+        <div class="matrix-icon"><i class="ti ti-mountain"></i></div>
+        <div class="matrix-info"><div class="count" id="stat-earthquake">0</div><div class="type">Earthquake</div></div>
+        
+      </div>
+    </div>
+
+    <div class="admin-bottom-grid">
+      <div class="alerts-panel">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text-muted);">Recent Alerts</div>
+        <div id="adminRecentReports">
+          <div class="empty-state"><i class="ti ti-checks"></i><span>No active alerts</span></div>
+        </div>
+      </div>
+      <div class="alerts-panel">
+        <div style="font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 15px; color: var(--text-muted);">Activity Logs</div>
+        <div id="adminActivityLogs" style="max-height: 250px; overflow-y: auto;">
+          <div class="empty-state">No recent activity</div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE: INCIDENT REPORTS (PENDING) -->
+  <main class="page" id="page-admin-reports" style="display:none">
+    <div class="page-header">
+      <h2>Live Incident Reports</h2>
+      <p>Reports awaiting response and action</p>
+    </div>
+    
+    <div class="filter-bar">
+      <select id="reportCategoryFilter" onchange="renderPendingReports()" class="field-input">
+        <option value="">All Categories</option>
+        <option value="Fire">🔥 Fire Outbreak</option>
+        <option value="Accident">🚗 Road Accident</option>
+        <option value="Flood">🌊 Flash Flood</option>
+        <option value="Medical">🚑 Medical Emergency</option>
+        <option value="Typhoon">🌀 Typhoon / Bagyo</option>
+        <option value="Typhoon">🫨 Earthquake</option>
+      </select>
+    </div>
+
+    <div class="admin-reports-container" id="pendingReportsList"></div>
+  </main>
+
+  <!-- PAGE: RESOLVED REPORTS (HISTORY) -->
+  <main class="page" id="page-admin-history" style="display:none">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;">
+      <div>
+        <h2>Resolved Reports</h2>
+        <p>History of completed emergency responses</p>
+      </div>
+      <div style="display: flex; gap: 10px; align-items: center;">
+        <button class="btn-primary" onclick="exportReportsToCSV()" style="width:auto; background: #27ae60; box-shadow: 0 4px 14px rgba(39, 174, 96, 0.2); margin: 0;">
+          <i class="ti ti-file-spreadsheet"></i> CSV
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-reports-container" id="historyReportsList"></div>
+  </main>
+
+  <!-- PAGE: DASHBOARD -->
+  <main class="page active" id="page-dashboard">
+
+    <!-- ACCESS DENIED SCREEN (hidden by default) -->
+    <div class="access-denied" id="accessDenied" style="display:none">
+      <div class="denied-icon">🚫</div>
+      <h2>Access Restricted</h2>
+      <p>LIGTAS is only available within <strong>Catbalogan City</strong>.</p>
+      <p class="denied-sub">Your current location is outside the authorized area. Emergency features are disabled.</p>
+      <div class="denied-hotline">
+        <strong>National Emergency: <a href="tel:911">911</a></strong>
+      </div>
+      <button class="btn-retry" onclick="checkLocation()">🔄</button>
+    </div>
+
+    <!-- EMERGENCY CONTENT (shown when inside Catbalogan) -->
+    <div class="emergency-content" id="emergencyContent">
+
+      <!-- SOS BUTTON -->
+      <div class="sos-section">
+        <div class="sos-ring">
+          <div class="sos-ring-2">
+            <a href="tel:911" class="sos-btn" id="sosBtn">
+              <span class="sos-label">SOS</span>
+              <span class="sos-sub">Tap to Call 911</span>
+            </a>
+          </div>
+        </div>
+        <p class="sos-hint">⚡ One tap connects you to emergency services</p>
+        <button class="btn-report" onclick="openReportModal()">
+          <span>📢</span> Report Incident
+        </button>
+      </div>
+
+      <!-- WEATHER WIDGET (Moved between SOS and Services) -->
+      <div class="weather-widget" id="weatherWidget" style="display:none">
+        <div class="weather-content">
+          <div class="weather-icon" id="dashIcon">☁️</div>
+          <div class="weather-info">
+            <span class="weather-temp" id="dashTemp">--°C</span>
+            <span class="weather-desc" id="dashDesc">Loading...</span>
+          </div>
+        </div>
+        <div class="weather-tag">Current Weather</div>
+      </div>
+
+      <!-- CATEGORY: KEY EMERGENCY HOTLINES -->
+      <section class="services-section">
+        <h3 class="section-title">Key Emergency Hotlines</h3>
+        <div class="services-grid">
+        
+          <a href="tel:09053107114" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/pnp.png" alt="pnp" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/494/494324.png'"></div>
+            <div class="service-info"><span class="service-name">Police (PNP)</span><span class="service-num">09955322202</span></div>
+          </a>
+          <a href="tel:09955322202" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/bfp.png" alt="BFP" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/494/494324.png'"></div>
+            <div class="service-info"><span class="service-name">Fire Dept (BFP)</span><span class="service-num">09955322202</span></div>
+          </a>
+          <a href="tel:09971436639" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/cdrrmo.png" alt="CDRRMO" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/494/494324.png'"></div>
+            <div class="service-info"><span class="service-name">CDRRMO</span><span class="service-num">09955322202</span></div>
+          </a>
+          <a href="tel:09171305240" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/Coast Guard.png" alt="Coast Guard" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3971/3971842.png'"></div>
+            <div class="service-info"><span class="service-name">Coast Guard</span><span class="service-num">09171305240</span></div>
+          </a>
+          <a href="tel:09274924901" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/react.png" alt="REACT" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3135/3135715.png'"></div>
+            <div class="service-info"><span class="service-name">REACT</span><span class="service-num">09274924901</span></div>
+          </a>
+          <a href="tel:09171305240" class="service-card glow-gold">
+            <div class="service-logo-wrap"><img src="Pictures/kabalikat.png" alt="Kabalikat" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1256/1256650.png'"></div>
+            <div class="service-info"><span class="service-name">Kabalikat</span><span class="service-num">09171305240</span></div>
+          </a>
+        </div>
+      </section>
+
+      <!-- CATEGORY: HEALTH AND MEDICAL SERVICES -->
+      <section class="services-section">
+        <h3 class="section-title">🏥 Health and Medical Services</h3>
+        <div class="services-grid">
+          <a href="tel:09772353700" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/City_Health_Office.png" alt="Health Office" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2966/2966327.png'"></div>
+            <div class="service-info"><span class="service-name">City Health Office</span><span class="service-num">09772353700</span></div>
+          </a>
+          <a href="tel:09951818755" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/prcs.png" alt="Red Cross" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/2377/2377874.png'"></div>
+            <div class="service-info"><span class="service-name">Red Cross</span><span class="service-num">09951818755</span></div>
+          </a>
+          <a href="tel:09346782310" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/ambulance.png" alt="Ambulance" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3063/3063205.png'"></div>
+            <div class="service-info"><span class="service-name">Ambulance</span><span class="service-num">09346782310</span></div>
+          </a>
+          <a href="tel:09347652890" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/sph.png" alt="SPH" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3063/3063205.png'"></div>
+            <div class="service-info"><span class="service-name">Samar Provincial Hospital</span><span class="service-num">09347652890</span></div>
+          </a>
+          <a href="tel:09247563874" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/cdh.png" alt="CDH" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3063/3063205.png'"></div>
+            <div class="service-info"><span class="service-name">Catbalogan Doctor's Hospital</span><span class="service-num">09247563874</span></div>
+          </a>
+          <a href="tel:09865437865" class="service-card glow-teal">
+            <div class="service-logo-wrap"><img src="Pictures/sdh.png" alt="SDH" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/3063/3063205.png'"></div>
+            <div class="service-info"><span class="service-name">Samar Doctors Hospital</span><span class="service-num">09865437865</span></div>
+          </a>
+        </div>
+      </section>
+
+      <!-- CATEGORY: UTILITY & RAPID ASSISTANCE -->
+      <section class="services-section">
+        <h3 class="section-title">Utility & Rapid Assistance</h3>
+        <div class="services-grid">
+          <a href="tel:09274924901" class="service-card glow-purple">
+            <div class="service-logo-wrap"><img src="Pictures/samelco-removebg-preview.png" alt="samelco" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1256/1256650.png'"></div>
+            <div class="service-info"><span class="service-name">Samelco II</span><span class="service-num">09274924901</span></div>
+          </a>
+      
+          <a href="tel:09274924901" class="service-card glow-purple">
+            <div class="service-logo-wrap"><img src="Pictures/water-removebg-preview.png" alt="water" class="service-logo" onerror="this.src='https://cdn-icons-png.flaticon.com/512/1256/1256650.png'"></div>
+            <div class="service-info"><span class="service-name">Catbalogan Water District</span><span class="service-num">09274924901</span></div>
+          </a>
+   
+          
+       
+        </div>
+      </section>
+
+      <!-- SAFETY TIPS -->
+      <section class="tips-section">
+        <h3 class="section-title">Safety Reminders</h3>
+        <div class="tips-container">
+          <div class="tips-scroll">
+          
+          <div class="tip-card" style="border-top-color: #2980b9">
+            <div class="tip-header">
+              <div class="tip-icon-box">🌊</div>
+              <div>
+                <small style="color:#2980b9; font-weight:700; text-transform:uppercase; font-size:10px;">Weather Alert</small>
+                <strong>Flood Safety</strong>
+              </div>
+            </div>
+            <p>Move to higher ground immediately during heavy rain or flash flood warnings.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #e67e22">
+            <div class="tip-header">
+              <div class="tip-icon-box">🌀</div>
+              <div>
+                <small style="color:#e67e22; font-weight:700; text-transform:uppercase; font-size:10px;">Natural Disaster</small>
+                <strong>Typhoon Safety</strong>
+              </div>
+            </div>
+            <p>Stay indoors and secure all loose outdoor objects. Monitor local news alerts.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #795548">
+            <div class="tip-header">
+              <div class="tip-icon-box">🫨</div>
+              <div>
+                <small style="color:#795548; font-weight:700; text-transform:uppercase; font-size:10px;">Seismic Alert</small>
+                <strong>Earthquake Safety</strong>
+              </div>
+            </div>
+            <p>Drop, Cover, and Hold on. Stay away from glass windows and heavy furniture during shaking.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #d35400">
+            <div class="tip-header">
+              <div class="tip-icon-box">⚠️</div>
+              <div>
+                <small style="color:#d35400; font-weight:700; text-transform:uppercase; font-size:10px;">Public Safety</small>
+                <strong>Robbery</strong>
+              </div>
+            </div>
+            <p>Stay calm and do not resist. Memorize the suspect's description and clothes for the police report.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #c0392b">
+            <div class="tip-header">
+              <div class="tip-icon-box">🔥</div>
+              <div>
+                <small style="color:#c0392b; font-weight:700; text-transform:uppercase; font-size:10px;">Critical Hazard</small>
+                <strong>Fire Prevention</strong>
+              </div>
+            </div>
+            <p>Never leave cooking or open flames unattended. Keep fire exits clear at all times.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #27ae60">
+            <div class="tip-header">
+              <div class="tip-icon-box">📱</div>
+              <strong>Stay Connected</strong>
+            </div>
+            <p>Keep your phone charged and emergency hotline numbers saved offline.</p>
+          </div>
+
+          <div class="tip-card" style="border-top-color: #8e44ad">
+            <div class="tip-header">
+              <div class="tip-icon-box">🎒</div>
+              <strong>Go-Bag Ready</strong>
+            </div>
+            <p>Prepare essential supplies: water, non-perishable food, and a first-aid kit.</p>
+          </div>
+
+        </div>
+        </div>
+      </section>
+
+    </div><!-- end emergencyContent --> 
+  </main>
+
+  <!-- ANYA: THE EMERGENCY GUIDE -->
+  <div class="anya-widget" id="anyaWidget">
+    <div class="anya-chat-window" id="anyaChatWindow">
+      <div class="anya-header">
+        <div class="anya-avatar">
+          <img src="logo/anya.png" alt="Anya">
+        </div>
+        <div class="anya-info">
+          <strong>Anya</strong>
+          <span>Emergency Guide</span>
+        </div>
+        <button class="anya-close" onclick="toggleAnya()">✕</button>
+      </div>
+      <div class="anya-messages" id="anyaMessages"></div>
+      <div class="anya-options" id="anyaOptions"></div>
+      <div class="anya-input-area">
+        <input type="text" id="anyaInput" placeholder="Ask Anya a question..." onkeydown="if(event.key==='Enter') sendUserMsg()">
+        <button onclick="sendUserMsg()" aria-label="Send message">🚀</button>
+      </div>
+    </div>
+    <button class="anya-btn" onclick="toggleAnya()" aria-label="Talk to Anya">
+      <span class="anya-icon">💬</span>
+    </button>
+  </div>
+  <!-- PAGE: PROFILE -->
+  <main class="page" id="page-profile" style="display:none">
+    <div class="page-header">
+      <h2>My Profile</h2>
+    </div>
+
+    <div class="profile-layout-container">
+      <!-- PROFILE HEADER -->
+      <header class="profile-main-header">
+        <div class="profile-avatar-wrapper" onclick="document.getElementById('avatarInput').click()">
+          <div class="profile-avatar-new" id="profileAvatar">JD</div>
+          <div class="avatar-hover-icon"><i class="ti ti-camera"></i></div>
+        </div>
+        <input type="file" id="avatarInput" hidden accept="image/*" onchange="handleAvatarUpload(this)">
+        <h2 id="header-full-name">User Name</h2>
+        <div class="profile-role">
+          <span class="user-role-badge">admin</span>
+        </div>
+      </header>
+
+      <div class="profile-grid">
+        <div class="profile-column">
+          <!-- ACCOUNT INFO -->
+          <section class="profile-section-card">
+            <div class="card-header"><i class="ti ti-id-badge"></i> Account Information</div>
+            <div class="grid-2-col">
+              <div class="field-group">
+                <label>Full Name</label>
+                <input type="text" id="profileNameInput" class="field-input" placeholder="Enter Full Name">
+              </div>
+              <div class="field-group">
+                <label>Username</label>
+                <input type="text" id="profileUsernameInput" class="field-input" placeholder="Username">
+              </div>
+            </div>
+            <div class="field-group">
+              <label>Email Address</label>
+              <div class="locked-field-wrapper">
+                <i class="ti ti-lock"></i>
+                <input type="email" id="profileEmailLocked" class="field-input locked" readonly>
+              </div>
+              <span class="field-hint">Email is locked for security verification.</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="profile-column">
+          <!-- MEDICAL INFO -->
+          <section class="profile-section-card">
+            <div class="card-header"><i class="ti ti-activity-heartbeat"></i> Medical Information</div>
+            <div class="grid-2-col">
+              <div class="field-group">
+                <label>Blood Type</label>
+                <select id="profileBloodType" class="field-input">
+                  <option value="">Select</option>
+                  <option value="A+">A+</option><option value="A-">A-</option>
+                  <option value="B+">B+</option><option value="B-">B-</option>
+                  <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                  <option value="O+">O+</option><option value="O-">O-</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label>Medical Conditions</label>
+                <input type="text" id="profileAllergies" class="field-input" placeholder="e.g. Asthma, Allergies">
+              </div>
+            </div>
+          </section>
+
+          <!-- EMERGENCY CONTACT -->
+          <section class="profile-section-card">
+            <div class="card-header"><i class="ti ti-phone-outgoing"></i> Emergency Contact (ICE)</div>
+            <div class="field-group">
+              <label>Person to Notify (Name & Phone)</label>
+              <input type="text" id="profileIceContact" class="field-input" placeholder="Juan dela Cruz - 09123456789">
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="profile-actions">
+        <button class="btn-primary btn-save" onclick="updateProfile()"><i class="ti ti-device-floppy"></i> Save Changes</button>
+        <div id="profileMsg" class="form-success" style="display:none"></div>
+        <div id="profileErr" class="form-error" style="display:none"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- PAGE: ABOUT -->
+  <main class="page" id="page-about" style="display:none">
+    <div class="about-container">
+      <header class="about-hero">
+        <div class="hero-logo-icon">
+          <img src="logo/darkmode.png" alt="LIGTAS Logo" class="hero-logo-img" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+          
+        </div>
+        <h1 class="hero-title">LIGTAS</h1>
+        <p class="hero-subtitle">Local Integrated Geo-Tracking Alert System</p>
+        <p class="hero-description">LIGTAS is a web-based emergency platform designed exclusively for <strong>Catbalogan City, Samar</strong> to provide fast, reliable access to emergency hotlines, disaster alerts, and location-based safety support.</p>
+      </header>
+
+      <div class="about-features-grid">
+        <div class="about-feature-card">
+          <i class="ti ti-map-pin-check"></i>
+          <div>
+            <h3>Geo-Location Access</h3>
+            <p>Verification system ensuring only users within Catbalogan City boundaries can access emergency reporting features.</p>
+          </div>
+        </div>
+        <div class="about-feature-card">
+          <i class="ti ti-urgent"></i>
+          <div>
+            <h3>One-Tap SOS</h3>
+            <p>Critical response system allowing immediate connection to 911 dispatchers with a single interaction.</p>
+          </div>
+        </div>
+        <div class="about-feature-card">
+          <i class="ti ti-bell-ringing"></i>
+          <div>
+            <h3>Real-Time Alerts</h3>
+            <p>Instant push notifications for disaster warnings, weather updates, and public safety announcements.</p>
+          </div>
+        </div>
+      </div>
+
+      <footer class="about-official-footer">
+        <div class="gov-disclaimer">
+          <p><strong>LOCAL EMERGENCY PLATFORM</strong></p>
+          <p>Create By: Mark berio.</p>
+        </div>
+        <div class="footer-meta">
+          <p>Catbalogan City, Samar, Philippines | Version 1.0.0</p>
+          <p>© 2026 LIGTAS Project. All Rights Reserved.</p>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <!-- PAGE: FAQ -->
+  <main class="page" id="page-faq" style="display:none">
+    <div class="page-header">
+      <h2>Frequently Asked Questions</h2>
+    </div>
+    <div class="faq-list">
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>What is LIGTAS?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          LIGTAS (Local Integrated Geo-Tracking Alert System) is a web-based emergency platform designed for Catbalogan City. It provides one-tap access to local emergency services, disaster alerts, and location-verified safety features.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>Is my location data safe?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          Your location is used <em>only</em> to verify that you are within Catbalogan City boundaries. It is not stored on any server. LIGTAS only reads your GPS coordinates at the time of access and does not track you continuously.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>Can I receive disaster alerts?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          Yes. When you grant notification permissions, LIGTAS can push emergency warnings, weather alerts, and system status updates directly to your device — even when the app is running in the background.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>What happens if I am outside Catbalogan?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          If you are detected outside the Catbalogan City radius, all emergency features will be disabled and an "Access Restricted" screen will appear. You can still call the national emergency number <strong>911</strong> directly from your phone dialer.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>How do I update my email or password?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          Go to <strong>My Profile</strong> from the sidebar. You can update your email (a verification link will be sent) and change your password anytime. Note: your Full Name and Username are permanent and cannot be changed.
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">
+          <span>Is LIGTAS a government service?</span>
+          <span class="faq-arrow"><i class="ti ti-chevron-down"></i></span>
+        </button>
+        <div class="faq-a">
+          LIGTAS is developed in coordination with the City Government of Catbalogan and the local DRRMO (Disaster Risk Reduction and Management Office). It is a public safety initiative for Catbalogan City residents.
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  </div><!-- end app-main-content -->
+
+</div><!-- end app-container -->
+
+<!-- TOAST NOTIFICATION -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" style="display:none">
+  <div class="modal-box">
+    <h3 id="modalTitle">Notification</h3>
+    <p id="modalBody"></p>
+    <button class="btn-primary" onclick="closeModal()">OK</button>
+  </div>
+</div>
+
+<!-- REPORT INCIDENT MODAL -->
+<div class="modal-overlay" id="reportModal" style="display:none">
+  <div class="modal-box">
+    <h3>📢 Report Incident</h3>
+    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Provide details to help responders prepare.</p>
+    
+    <div class="form-group" id="guestNameGroup">
+      <label>Your Full Name</label>
+      <input type="text" id="incidentReporterName" class="field-input" placeholder="Juan dela Cruz">
+    </div>
+    
+    <div class="form-group">
+      <label>Incident Type</label>
+      <select id="incidentType" class="field-input">
+        <option value="Fire">🔥 Fire Outbreak</option>
+        <option value="Accident">🚗 Road Accident</option>
+        <option value="Flood">🌊 Flash Flood</option>
+        <option value="Medical">🚑 Medical Emergency</option>
+        <option value="Typhoon">🌀 Typhoon / Bagyo</option>
+        <option value="Earthquake">🫨 Earthquake</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Barangay</label>
+      <select id="incidentBrgy" class="field-input">
+        <option value="">Piliin ang Barangay</option>
+        <option value="Albalate">Albalate</option>
+        <option value="Bagongon">Bagongon</option>
+        <option value="Bangon">Bangon</option>
+        <option value="Basiao">Basiao</option>
+        <option value="Buluan">Buluan</option>
+        <option value="Bunuanan">Bunuanan</option>
+        <option value="Cabugawan">Cabugawan</option>
+        <option value="Cagudalo">Cagudalo</option>
+        <option value="Cagusipan">Cagusipan</option>
+        <option value="Cagutian">Cagutian</option>
+        <option value="Cagutsan">Cagutsan</option>
+        <option value="Canhawan Gote">Canhawan Gote</option>
+        <option value="Canlapwas">Canlapwas</option>
+        <option value="Cawayan">Cawayan</option>
+        <option value="Cinco">Cinco</option>
+        <option value="Darahuway Daco">Darahuway Daco</option>
+        <option value="Darahuway Gote">Darahuway Gote</option>
+        <option value="Estaka">Estaka</option>
+        <option value="Guindaponan">Guindaponan</option>
+        <option value="Guinsorongan">Guinsorongan</option>
+        <option value="Ibol">Ibol</option>
+        <option value="Iguid">Iguid</option>
+        <option value="Lagundi">Lagundi</option>
+        <option value="Libas">Libas</option>
+        <option value="Lobo">Lobo</option>
+        <option value="Manguehay">Manguehay</option>
+        <option value="Maulong">Maulong</option>
+        <option value="Mercedes">Mercedes</option>
+        <option value="Mombon">Mombon</option>
+        <option value="Muñoz">Muñoz</option>
+        <option value="New Mahayag">New Mahayag</option>
+        <option value="Old Mahayag">Old Mahayag</option>
+        <option value="Palanyogon">Palanyogon</option>
+        <option value="Pangdan">Pangdan</option>
+        <option value="Payao">Payao</option>
+        <option value="Poblacion 1">Poblacion 1</option>
+        <option value="Poblacion 2">Poblacion 2</option>
+        <option value="Poblacion 3">Poblacion 3</option>
+        <option value="Poblacion 4">Poblacion 4</option>
+        <option value="Poblacion 5">Poblacion 5</option>
+        <option value="Poblacion 6">Poblacion 6</option>
+        <option value="Poblacion 7">Poblacion 7</option>
+        <option value="Poblacion 8">Poblacion 8</option>
+        <option value="Poblacion 9">Poblacion 9</option>
+        <option value="Poblacion 10">Poblacion 10</option>
+        <option value="Poblacion 11">Poblacion 11</option>
+        <option value="Poblacion 12">Poblacion 12</option>
+        <option value="Poblacion 13">Poblacion 13</option>
+        <option value="Pupua">Pupua</option>
+        <option value="Rama">Rama</option>
+        <option value="San Andres">San Andres</option>
+        <option value="San Pablo">San Pablo</option>
+        <option value="San Roque">San Roque</option>
+        <option value="San Vicente">San Vicente</option>
+        <option value="Silanga">Silanga</option>
+        <option value="Socorro">Socorro</option>
+        <option value="Totoringon">Totoringon</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="incidentDesc" class="field-input" rows="3" placeholder="Ano ang nangyayari?"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>Send Report To (Admin)</label>
+      <select id="incidentAdmin" class="field-input">
+        <option value="">Select Admin Officer</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Attach Photo (Optional)</label>
+      <div class="report-upload-box" onclick="document.getElementById('reportImageInput').click()">
+        <input type="file" id="reportImageInput" hidden accept="image/*" onchange="handleReportImageUpload(this)">
+        <div id="reportImagePreview" class="report-preview">
+          <span class="upload-icon">📷</span>
+          <span class="upload-text">Tap to take or upload a photo</span>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 20px;">
+      📍 <strong>GPS:</strong> <span id="incidentLocationText">Fetching...</span>
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+      <button class="btn-primary" style="background: var(--text-muted); margin: 0; flex: 1;" onclick="closeReportModal()">Cancel</button>
+      <button class="btn-primary" style="margin: 0; flex: 1;" onclick="submitIncidentReport()">Submit</button>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
